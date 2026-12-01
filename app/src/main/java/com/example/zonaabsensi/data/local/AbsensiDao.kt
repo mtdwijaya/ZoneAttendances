@@ -1,0 +1,40 @@
+package com.example.zonaabsensi.data.local
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface AbsensiDao {
+    @Query("SELECT * FROM absensi ORDER BY waktu DESC")
+    fun observeAll(): Flow<List<AbsensiEntity>>
+
+    @Query("SELECT * FROM absensi WHERE id = :id")
+    fun observeById(id: Long): Flow<AbsensiEntity?>
+
+    @Query("SELECT * FROM absensi WHERE id = :id")
+    suspend fun getById(id: Long): AbsensiEntity?
+
+    @Query(
+        """
+        SELECT COUNT(*) FROM absensi
+        WHERE mataKuliah = :mataKuliah
+          AND waktu >= :startOfDay
+          AND waktu < :endOfDay
+        """
+    )
+    suspend fun countForCourseOnDay(
+        mataKuliah: String,
+        startOfDay: Long,
+        endOfDay: Long
+    ): Int
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(entity: AbsensiEntity): Long
+
+    @Update
+    suspend fun update(entity: AbsensiEntity)
+}

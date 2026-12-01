@@ -1,0 +1,134 @@
+package com.example.zonaabsensi.ui.absen
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.zonaabsensi.AbsenKuApp
+import com.example.zonaabsensi.config.CampusConfig
+import com.example.zonaabsensi.data.repository.CheckInResult
+import com.example.zonaabsensi.location.LocationResult
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class AbsenUiState(
+    val mataKuliahOptions: List<String> = CampusConfig.MATA_KULIAH,
+    val selectedMataKuliah: String? = null,
+    val isLoadingLocation: Boolean = false,
+    val isCheckingIn: Boolean = false,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    val jarakMeter: Float? = null,
+    val dalamArea: Boolean = false,
+    val locationError: LocationError? = null,
+    val message: String? = null,
+    val messageIsError: Boolean = false
+)
+
+enum class LocationError {
+    PermissionDenied,
+    GpsDisabled,
+    Unavailable
+}
+
+class AbsenViewModel(application: Application) : AndroidViewModel(application) {
+    private val app = application as AbsenKuApp
+    private val repository = app.absensiRepository
+    private val locationHelper = app.locationHelper
+
+    private val _uiState = MutableStateFlow(AbsenUiState())
+    val uiState: StateFlow<AbsenUiState> = _uiState.asStateFlow()
+
+    fun selectMataKuliah(value: String) {
+        _uiState.update { it.copy(selectedMataKuliah = value, message = null) }
+    }
+
+    fun refreshLocation() {
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(isLoadingLocation = true, locationError = null, message = null)
+            }
+            when (val result = locationHelper.getCurrentLocation()) {
+                is LocationResult.Success -> {
+                    _uiState.update {
+                        it.copy(
+                            isLoadingLocation = false,
+                            latitude = result.latitude,
+                            longitude = result.longitude,
+                            jarakMeter = result.jarakMeter,
+                            dalamArea = result.dalamArea,
+                            locationError = null
+                        )
+                    }
+                }
+                LocationResult.PermissionDenied -> {
+                    _uiState.update {
+                        it.copy(
+                            isLoadingLocation = false,
+                            dalamArea = false,
+                            jarakMeter = null,
+                            locationError = LocationError.PermissionDenied
+                        )
+                    }
+                }
+                LocationResult.GpsDisabled -> {
+                    _uiState.update {
+                        it.copy(
+                            isLoadingLocation = false,
+                            dalamArea = false,
+                            jarakMeter = null,
+                            locationError = LocationError.GpsDisabled
+                        )
+                    }
+                }
+                LocationResult.Unavailable -> {
+                    _uiState.update {
+                        it.copy(
+                            isLoadingLocation = false,
+                            dalamArea = false,
+                            jarakMeter = null,
+                            locationError = LocationError.Unavailable
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    fun checkIn() {
+        val state = _uiState.value
+        val mataKuliah = state.selectedMataKuliah ?: return
+        val lat = state.latitude ?: return
+        val lng = state.longitude ?: return
+        val jarak = state.jarakMeter ?: return
+        if (!state.dalamArea || state.isCheckingIn) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isCheckingIn = true, message = null) }
+            val result = repository.checkIn(mataKuliah, lat, lng, jarak)
+            val (message, isError) = when (result) {
+                CheckInResult.BerhasilTerkirim ->
+                    getApplication<Application>().getString(com.example.zonaabsensi.R.string.check_in_berhasil) to false
+                CheckInResult.TersimpanBelumTerkirim ->
+                    getApplication<Application>().getString(com.example.zonaabsensi.R.string.check_in_tersimpan_gagal_kirim) to true
+                CheckInResult.SudahAbsen ->
+                    getApplication<Application>().getString(com.example.zonaabsensi.R.string.sudah_absen_hari_ini) to true
+                CheckInResult.ProfilBelumLengkap ->
+                    getApplication<Application>().getString(com.example.zonaabsensi.R.string.lengkapkan_profil) to true
+            }
+            _uiState.update {
+                it.copy(
+                    isCheckingIn = false,
+                    message = message,
+                    messageIsError = isError
+                )
+            }
+        }
+    }
+
+    fun clearMessage() {
+        _uiState.update { it.copy(message = null) }
+    }
+}

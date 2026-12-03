@@ -20,6 +20,26 @@ interface AbsensiDao {
 
     @Query(
         """
+        SELECT * FROM absensi
+        WHERE checkOutWaktu IS NULL
+        ORDER BY waktu DESC
+        LIMIT 1
+        """
+    )
+    fun observeActiveSession(): Flow<AbsensiEntity?>
+
+    @Query(
+        """
+        SELECT * FROM absensi
+        WHERE checkOutWaktu IS NULL
+        ORDER BY waktu DESC
+        LIMIT 1
+        """
+    )
+    suspend fun getActiveSession(): AbsensiEntity?
+
+    @Query(
+        """
         SELECT COUNT(*) FROM absensi
         WHERE mataKuliah = :mataKuliah
           AND waktu >= :startOfDay

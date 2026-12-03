@@ -21,9 +21,9 @@ class MainActivity : ComponentActivity() {
             val profile by app.userPreferences.profile.collectAsStateWithLifecycle(
                 initialValue = com.example.zonaabsensi.data.prefs.UserProfile()
             )
-            ZonaAbsensiTheme(darkTheme = profile.darkMode, dynamicColor = false) {
+            ZonaAbsensiTheme(darkTheme = profile.darkMode) {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    AbsenKuNav()
+                    AbsenKuNav(userPreferences = app.userPreferences)
                 }
             }
         }

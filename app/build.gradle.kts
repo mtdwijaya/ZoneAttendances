@@ -18,6 +18,8 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        manifestPlaceholders["MAPS_API_KEY"] = "AIzaSyAkoU3wtML-FydjLv6_CGmhHEiOJisbtqg"
     }
 
     buildTypes {
@@ -62,6 +64,8 @@ dependencies {
     implementation(libs.okhttp.logging)
 
     implementation(libs.play.services.location)
+    implementation(libs.play.services.maps)
+    implementation(libs.maps.compose)
 
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)

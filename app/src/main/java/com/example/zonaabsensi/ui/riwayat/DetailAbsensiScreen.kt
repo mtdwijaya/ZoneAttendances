@@ -81,6 +81,19 @@ fun DetailAbsensiScreen(
                 DetailRow(stringResource(R.string.mata_kuliah), item.mataKuliah)
                 DetailRow(stringResource(R.string.waktu), Formatters.formatDateTime(item.waktu))
                 DetailRow(
+                    stringResource(R.string.waktu_checkout),
+                    item.checkOutWaktu?.let { Formatters.formatDateTime(it) }
+                        ?: stringResource(R.string.belum_checkout)
+                )
+                DetailRow(
+                    stringResource(R.string.status_sesi),
+                    if (item.isCheckedIn) {
+                        stringResource(R.string.sedang_check_in)
+                    } else {
+                        stringResource(R.string.check_out)
+                    }
+                )
+                DetailRow(
                     stringResource(R.string.koordinat),
                     "${Formatters.formatCoordinate(item.latitude)}, ${Formatters.formatCoordinate(item.longitude)}"
                 )

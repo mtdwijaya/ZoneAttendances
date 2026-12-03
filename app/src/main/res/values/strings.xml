@@ -3,12 +3,33 @@
     <string name="tab_absen">Absen</string>
     <string name="tab_riwayat">Riwayat</string>
     <string name="tab_profil">Profil</string>
-    <string name="check_in">Check-in</string>
+
+    <string name="login_title">Masuk</string>
+    <string name="login_subtitle">Absensi lokasi kampus yang aman</string>
+    <string name="password">Password</string>
+    <string name="masuk">Masuk</string>
+    <string name="logout">Keluar</string>
+    <string name="login_wajib_isi">Nama, NIM, dan password wajib diisi.</string>
+    <string name="login_gagal">Login gagal. Periksa nama, NIM, dan password.</string>
+
+    <string name="check_in">Check-In</string>
+    <string name="check_out">Check-Out</string>
     <string name="dalam_area">Dalam area</string>
     <string name="di_luar_area">Di luar area</string>
+    <string name="dalam_area_banner">Anda berada di dalam area absensi</string>
+    <string name="di_luar_area_banner">Anda di luar area yang diizinkan</string>
     <string name="pilih_mata_kuliah">Pilih mata kuliah</string>
     <string name="jarak_ke_kampus">Jarak ke kampus</string>
+    <string name="jarak_ke_kampus_value">Jarak ke kampus: %1$s</string>
     <string name="status_area">Status area</string>
+    <string name="lokasi_saat_ini">Lokasi Saat Ini</string>
+    <string name="lokasi_kampus">Lokasi Kampus</string>
+    <string name="lokasi_anda">Lokasi Anda</string>
+    <string name="dalam_radius">Dalam radius %1$d m</string>
+    <string name="lokasi_belum_tersedia">Lokasi belum tersedia. Coba perbarui lokasi.</string>
+    <string name="sedang_check_in">Sedang check-in</string>
+    <string name="checkout_sebelum_lanjut">Checkout dulu sebelum lanjut ke mata kuliah berikutnya.</string>
+
     <string name="terkirim">Terkirim</string>
     <string name="belum_terkirim">Belum terkirim</string>
     <string name="kirim_ulang">Kirim ulang</string>
@@ -23,19 +44,26 @@
     <string name="mengambil_lokasi">Mengambil lokasi…</string>
     <string name="izin_lokasi_ditolak">Izin lokasi diperlukan untuk check-in. Aktifkan di Pengaturan.</string>
     <string name="gps_mati">Lokasi perangkat nonaktif. Nyalakan GPS lalu coba lagi.</string>
-    <string name="check_in_berhasil">Check-in berhasil dan data terkirim.</string>
+    <string name="check_in_berhasil">Check-in berhasil. Jangan lupa checkout sebelum MK berikutnya.</string>
     <string name="check_in_tersimpan_gagal_kirim">Check-in tersimpan, tetapi pengiriman gagal. Anda dapat mengirim ulang dari Riwayat.</string>
+    <string name="check_out_berhasil">Check-out berhasil. Anda bisa check-in mata kuliah berikutnya.</string>
+    <string name="check_out_tersimpan">Check-out tersimpan lokal. Pengiriman ke server gagal.</string>
+    <string name="tidak_ada_sesi">Tidak ada sesi check-in aktif untuk di-checkout.</string>
+    <string name="harus_checkout_dulu">Checkout dulu dari \"%1$s\" sebelum check-in mata kuliah lain.</string>
     <string name="kirim_ulang_berhasil">Absensi berhasil dikirim.</string>
     <string name="kirim_ulang_gagal">Pengiriman gagal. Periksa koneksi lalu coba lagi.</string>
     <string name="sudah_absen_hari_ini">Anda sudah check-in untuk mata kuliah ini hari ini.</string>
-    <string name="lengkapkan_profil">Isi nama dan NIM di tab Profil sebelum check-in.</string>
+    <string name="lengkapkan_profil">Silakan login terlebih dahulu sebelum absen.</string>
     <string name="buka_pengaturan">Buka pengaturan</string>
     <string name="perbarui_lokasi">Perbarui lokasi</string>
     <string name="mata_kuliah">Mata kuliah</string>
-    <string name="waktu">Waktu</string>
+    <string name="waktu">Waktu check-in</string>
+    <string name="waktu_checkout">Waktu check-out</string>
+    <string name="belum_checkout">Belum check-out</string>
     <string name="koordinat">Koordinat</string>
     <string name="jarak">Jarak</string>
     <string name="status_kirim">Status kirim</string>
+    <string name="status_sesi">Status sesi</string>
     <string name="notification_channel_name">Pengingat kuliah</string>
     <string name="notification_channel_desc">Pengingat jadwal kuliah dari AbsenKu</string>
 </resources>

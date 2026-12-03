@@ -4,12 +4,17 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.zonaabsensi.AbsenKuApp
+import com.example.zonaabsensi.R
 import com.example.zonaabsensi.config.CampusConfig
+import com.example.zonaabsensi.data.local.AbsensiEntity
 import com.example.zonaabsensi.data.repository.CheckInResult
+import com.example.zonaabsensi.data.repository.CheckOutResult
 import com.example.zonaabsensi.location.LocationResult
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -18,6 +23,7 @@ data class AbsenUiState(
     val selectedMataKuliah: String? = null,
     val isLoadingLocation: Boolean = false,
     val isCheckingIn: Boolean = false,
+    val isCheckingOut: Boolean = false,
     val latitude: Double? = null,
     val longitude: Double? = null,
     val jarakMeter: Float? = null,
@@ -40,6 +46,9 @@ class AbsenViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(AbsenUiState())
     val uiState: StateFlow<AbsenUiState> = _uiState.asStateFlow()
+
+    val activeSession: StateFlow<AbsensiEntity?> = repository.observeActiveSession()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun selectMataKuliah(value: String) {
         _uiState.update { it.copy(selectedMataKuliah = value, message = null) }
@@ -103,24 +112,58 @@ class AbsenViewModel(application: Application) : AndroidViewModel(application) {
         val lat = state.latitude ?: return
         val lng = state.longitude ?: return
         val jarak = state.jarakMeter ?: return
-        if (!state.dalamArea || state.isCheckingIn) return
+        if (!state.dalamArea || state.isCheckingIn || state.isCheckingOut) return
 
         viewModelScope.launch {
             _uiState.update { it.copy(isCheckingIn = true, message = null) }
             val result = repository.checkIn(mataKuliah, lat, lng, jarak)
             val (message, isError) = when (result) {
                 CheckInResult.BerhasilTerkirim ->
-                    getApplication<Application>().getString(com.example.zonaabsensi.R.string.check_in_berhasil) to false
+                    getApplication<Application>().getString(R.string.check_in_berhasil) to false
                 CheckInResult.TersimpanBelumTerkirim ->
-                    getApplication<Application>().getString(com.example.zonaabsensi.R.string.check_in_tersimpan_gagal_kirim) to true
+                    getApplication<Application>().getString(R.string.check_in_tersimpan_gagal_kirim) to true
                 CheckInResult.SudahAbsen ->
-                    getApplication<Application>().getString(com.example.zonaabsensi.R.string.sudah_absen_hari_ini) to true
+                    getApplication<Application>().getString(R.string.sudah_absen_hari_ini) to true
                 CheckInResult.ProfilBelumLengkap ->
-                    getApplication<Application>().getString(com.example.zonaabsensi.R.string.lengkapkan_profil) to true
+                    getApplication<Application>().getString(R.string.lengkapkan_profil) to true
+                is CheckInResult.HarusCheckout ->
+                    getApplication<Application>().getString(
+                        R.string.harus_checkout_dulu,
+                        result.mataKuliahAktif
+                    ) to true
             }
             _uiState.update {
                 it.copy(
                     isCheckingIn = false,
+                    message = message,
+                    messageIsError = isError
+                )
+            }
+        }
+    }
+
+    fun checkOut() {
+        val state = _uiState.value
+        val lat = state.latitude ?: return
+        val lng = state.longitude ?: return
+        if (!state.dalamArea || state.isCheckingIn || state.isCheckingOut) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isCheckingOut = true, message = null) }
+            val result = repository.checkOut(lat, lng)
+            val (message, isError) = when (result) {
+                CheckOutResult.Berhasil ->
+                    getApplication<Application>().getString(R.string.check_out_berhasil) to false
+                CheckOutResult.TersimpanBelumTerkirim ->
+                    getApplication<Application>().getString(R.string.check_out_tersimpan) to false
+                CheckOutResult.TidakAdaSesi ->
+                    getApplication<Application>().getString(R.string.tidak_ada_sesi) to true
+                CheckOutResult.ProfilBelumLengkap ->
+                    getApplication<Application>().getString(R.string.lengkapkan_profil) to true
+            }
+            _uiState.update {
+                it.copy(
+                    isCheckingOut = false,
                     message = message,
                     messageIsError = isError
                 )

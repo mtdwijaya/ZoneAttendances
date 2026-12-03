@@ -8,13 +8,16 @@ import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -23,12 +26,17 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.zonaabsensi.R
+import com.example.zonaabsensi.data.prefs.UserPreferences
 import com.example.zonaabsensi.ui.absen.AbsenScreen
+import com.example.zonaabsensi.ui.login.LoginScreen
 import com.example.zonaabsensi.ui.profil.ProfilScreen
 import com.example.zonaabsensi.ui.riwayat.DetailAbsensiScreen
 import com.example.zonaabsensi.ui.riwayat.RiwayatScreen
+import com.example.zonaabsensi.ui.theme.BrandPrimary
+import com.example.zonaabsensi.ui.theme.SurfacePrimary
 
 private object Routes {
+    const val Login = "login"
     const val Absen = "absen"
     const val Riwayat = "riwayat"
     const val Profil = "profil"
@@ -44,10 +52,13 @@ private data class TopLevelDestination(
 )
 
 @Composable
-fun AbsenKuNav() {
+fun AbsenKuNav(userPreferences: UserPreferences) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    val profile by userPreferences.profile.collectAsStateWithLifecycle(
+        initialValue = com.example.zonaabsensi.data.prefs.UserProfile()
+    )
 
     val destinations = listOf(
         TopLevelDestination(Routes.Absen, R.string.tab_absen, Icons.Filled.Place),
@@ -57,10 +68,25 @@ fun AbsenKuNav() {
 
     val showBottomBar = currentRoute in destinations.map { it.route }
 
+    LaunchedEffect(profile.isLoggedIn, currentRoute) {
+        when {
+            profile.isLoggedIn && currentRoute == Routes.Login -> {
+                navController.navigate(Routes.Absen) {
+                    popUpTo(Routes.Login) { inclusive = true }
+                }
+            }
+            !profile.isLoggedIn && currentRoute != null && currentRoute != Routes.Login -> {
+                navController.navigate(Routes.Login) {
+                    popUpTo(0) { inclusive = true }
+                }
+            }
+        }
+    }
+
     Scaffold(
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar {
+                NavigationBar(containerColor = SurfacePrimary) {
                     destinations.forEach { destination ->
                         NavigationBarItem(
                             selected = currentRoute == destination.route,
@@ -79,7 +105,12 @@ fun AbsenKuNav() {
                                     contentDescription = stringResource(destination.labelRes)
                                 )
                             },
-                            label = { Text(stringResource(destination.labelRes)) }
+                            label = { Text(stringResource(destination.labelRes)) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = BrandPrimary,
+                                selectedTextColor = BrandPrimary,
+                                indicatorColor = BrandPrimary.copy(alpha = 0.12f)
+                            )
                         )
                     }
                 }
@@ -88,9 +119,18 @@ fun AbsenKuNav() {
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = Routes.Absen,
+            startDestination = if (profile.isLoggedIn) Routes.Absen else Routes.Login,
             modifier = Modifier.padding(innerPadding)
         ) {
+            composable(Routes.Login) {
+                LoginScreen(
+                    onLoginSuccess = {
+                        navController.navigate(Routes.Absen) {
+                            popUpTo(Routes.Login) { inclusive = true }
+                        }
+                    }
+                )
+            }
             composable(Routes.Absen) {
                 AbsenScreen()
             }
@@ -102,7 +142,13 @@ fun AbsenKuNav() {
                 )
             }
             composable(Routes.Profil) {
-                ProfilScreen()
+                ProfilScreen(
+                    onLoggedOut = {
+                        navController.navigate(Routes.Login) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    }
+                )
             }
             composable(
                 route = Routes.Detail,

@@ -15,26 +15,38 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(na
 data class UserProfile(
     val nama: String = "",
     val nim: String = "",
-    val darkMode: Boolean = false
+    val darkMode: Boolean = false,
+    val isLoggedIn: Boolean = false
 )
 
 class UserPreferences(private val context: Context) {
     private val namaKey = stringPreferencesKey("nama")
     private val nimKey = stringPreferencesKey("nim")
     private val darkModeKey = booleanPreferencesKey("dark_mode")
+    private val loggedInKey = booleanPreferencesKey("is_logged_in")
 
     val profile: Flow<UserProfile> = context.dataStore.data.map { prefs ->
         UserProfile(
             nama = prefs[namaKey].orEmpty(),
             nim = prefs[nimKey].orEmpty(),
-            darkMode = prefs[darkModeKey] ?: false
+            darkMode = prefs[darkModeKey] ?: false,
+            isLoggedIn = prefs[loggedInKey] ?: false
         )
     }
 
-    suspend fun saveProfile(nama: String, nim: String) {
+    suspend fun login(nama: String, nim: String) {
         context.dataStore.edit { prefs ->
             prefs[namaKey] = nama.trim()
             prefs[nimKey] = nim.trim()
+            prefs[loggedInKey] = true
+        }
+    }
+
+    suspend fun logout() {
+        context.dataStore.edit { prefs ->
+            prefs.remove(namaKey)
+            prefs.remove(nimKey)
+            prefs[loggedInKey] = false
         }
     }
 

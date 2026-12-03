@@ -110,6 +110,17 @@ private fun AbsensiListItem(
             text = Formatters.formatDateTime(item.waktu),
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        Text(
+            text = if (item.isCheckedIn) {
+                stringResource(R.string.sedang_check_in)
+            } else {
+                stringResource(R.string.waktu_checkout) + ": " +
+                    Formatters.formatDateTime(item.checkOutWaktu!!)
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 2.dp)
+        )
         Row(
             modifier = Modifier
                 .fillMaxWidth()

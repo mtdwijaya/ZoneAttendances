@@ -1,8 +1,23 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
 }
+
+val secretsFile = rootProject.file("secrets.properties")
+val secrets = Properties().apply {
+    if (secretsFile.exists()) {
+        secretsFile.inputStream().use { load(it) }
+    }
+}
+
+fun secret(name: String, fallback: String = ""): String =
+    (secrets.getProperty(name) ?: fallback).trim()
+
+fun escapeForBuildConfig(value: String): String =
+    value.replace("\\", "\\\\").replace("\"", "\\\"")
 
 android {
     namespace = "com.example.zonaabsensi"
@@ -19,7 +34,15 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        manifestPlaceholders["MAPS_API_KEY"] = "AIzaSyAkoU3wtML-FydjLv6_CGmhHEiOJisbtqg"
+        val mapsApiKey = secret("MAPS_API_KEY")
+        require(mapsApiKey.isNotBlank()) {
+            "MAPS_API_KEY belum diisi. Salin secrets.properties.example → secrets.properties lalu isi key-nya."
+        }
+        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
+
+        buildConfigField("String", "AUTH_NAMA", "\"${escapeForBuildConfig(secret("AUTH_NAMA"))}\"")
+        buildConfigField("String", "AUTH_NIM", "\"${escapeForBuildConfig(secret("AUTH_NIM"))}\"")
+        buildConfigField("String", "AUTH_PASSWORD", "\"${escapeForBuildConfig(secret("AUTH_PASSWORD"))}\"")
     }
 
     buildTypes {
@@ -35,6 +58,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

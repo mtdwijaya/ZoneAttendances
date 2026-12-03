@@ -13,3 +13,13 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Secrets / kredensial lokal — JANGAN di-push
+secrets.properties
+*.keystore
+*.jks
+google-services.json
+**/google-services.json
+.env
+.env.*
+!.env.example

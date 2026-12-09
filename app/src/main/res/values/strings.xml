@@ -10,6 +10,9 @@
     <string name="password">Password</string>
     <string name="masuk">Masuk</string>
     <string name="logout">Keluar</string>
+    <string name="logout_konfirmasi_judul">Keluar dari akun?</string>
+    <string name="logout_konfirmasi_pesan">Anda yakin ingin keluar? Riwayat absensi tetap tersimpan di perangkat.</string>
+    <string name="logout_konfirmasi_ya">Ya, keluar</string>
     <string name="login_wajib_isi">Nama, NIM, dan password wajib diisi.</string>
     <string name="login_gagal">Login gagal. Periksa nama, NIM, dan password.</string>
 
@@ -68,7 +71,13 @@
     <string name="izin_ditolak_simulasi">Pengajuan ditolak (simulasi admin).</string>
 
     <string name="rekap_kehadiran">Rekap kehadiran</string>
+    <string name="rekap_subtitle">Ringkasan per mata kuliah di KRS Anda</string>
     <string name="rekap_mk_value">Hadir %1$d · Izin %2$d · Sakit %3$d</string>
+    <string name="rekap_total_label">Total sesi tercatat</string>
+    <string name="rekap_stat_hadir">Hadir</string>
+    <string name="rekap_stat_izin">Izin</string>
+    <string name="rekap_stat_sakit">Sakit</string>
+    <string name="rekap_kosong_mk">Belum ada catatan</string>
 
     <string name="terkirim">Terkirim</string>
     <string name="belum_terkirim">Belum terkirim</string>

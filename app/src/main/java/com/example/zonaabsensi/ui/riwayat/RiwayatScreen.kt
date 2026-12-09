@@ -3,20 +3,33 @@ package com.example.zonaabsensi.ui.riwayat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.EventBusy
+import androidx.compose.material.icons.filled.LocalHospital
+import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHost
@@ -28,7 +41,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -39,6 +58,7 @@ import com.example.zonaabsensi.data.local.JenisIzin
 import com.example.zonaabsensi.data.local.StatusIzin
 import com.example.zonaabsensi.data.repository.RekapMk
 import com.example.zonaabsensi.data.repository.RiwayatItem
+import com.example.zonaabsensi.ui.theme.SuccessGreen
 import com.example.zonaabsensi.ui.util.Formatters
 
 @Composable
@@ -127,37 +147,276 @@ fun RiwayatScreen(
 
 @Composable
 private fun RekapCard(rekap: List<RekapMk>) {
+    val totalHadir = rekap.sumOf { it.hadir }
+    val totalIzin = rekap.sumOf { it.izin }
+    val totalSakit = rekap.sumOf { it.sakit }
+    val totalSesi = totalHadir + totalIzin + totalSakit
+    val hadirColor = SuccessGreen
+    val izinColor = MaterialTheme.colorScheme.tertiary
+    val sakitColor = MaterialTheme.colorScheme.error
+
     Card(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 8.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.rekap_kehadiran),
-                style = MaterialTheme.typography.titleMedium
-            )
-            rekap.forEach { row ->
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Text(row.mataKuliah, style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        text = stringResource(
-                            R.string.rekap_mk_value,
-                            row.hadir,
-                            row.izin,
-                            row.sakit
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.06f)
+                            )
+                        )
+                    )
+                    .padding(16.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.BarChart,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.rekap_kehadiran),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = stringResource(R.string.rekap_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    RekapSummaryStat(
+                        label = stringResource(R.string.rekap_stat_hadir),
+                        value = totalHadir,
+                        color = hadirColor,
+                        icon = Icons.Filled.CheckCircle,
+                        modifier = Modifier.weight(1f)
+                    )
+                    RekapSummaryStat(
+                        label = stringResource(R.string.rekap_stat_izin),
+                        value = totalIzin,
+                        color = izinColor,
+                        icon = Icons.Filled.EventBusy,
+                        modifier = Modifier.weight(1f)
+                    )
+                    RekapSummaryStat(
+                        label = stringResource(R.string.rekap_stat_sakit),
+                        value = totalSakit,
+                        color = sakitColor,
+                        icon = Icons.Filled.LocalHospital,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+                Text(
+                    text = stringResource(R.string.rekap_total_label) + ": $totalSesi",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                rekap.forEachIndexed { index, row ->
+                    if (index > 0) {
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
+                        )
+                    }
+                    RekapMkRow(
+                        row = row,
+                        hadirColor = hadirColor,
+                        izinColor = izinColor,
+                        sakitColor = sakitColor
                     )
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun RekapSummaryStat(
+    label: String,
+    value: Int,
+    color: Color,
+    icon: ImageVector,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(color.copy(alpha = 0.12f))
+            .padding(vertical = 12.dp, horizontal = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = color,
+            modifier = Modifier.size(20.dp)
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+            text = value.toString(),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = color
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun RekapMkRow(
+    row: RekapMk,
+    hadirColor: Color,
+    izinColor: Color,
+    sakitColor: Color
+) {
+    val total = row.hadir + row.izin + row.sakit
+    val hadirRatio = if (total > 0) row.hadir.toFloat() / total else 0f
+    val izinRatio = if (total > 0) row.izin.toFloat() / total else 0f
+    val sakitRatio = if (total > 0) row.sakit.toFloat() / total else 0f
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = row.mataKuliah,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+
+        if (total == 0) {
+            Text(
+                text = stringResource(R.string.rekap_kosong_mk),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(8.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+            ) {
+                if (hadirRatio > 0f) {
+                    Box(
+                        modifier = Modifier
+                            .weight(hadirRatio)
+                            .fillMaxHeight()
+                            .background(hadirColor)
+                    )
+                }
+                if (izinRatio > 0f) {
+                    Box(
+                        modifier = Modifier
+                            .weight(izinRatio)
+                            .fillMaxHeight()
+                            .background(izinColor)
+                    )
+                }
+                if (sakitRatio > 0f) {
+                    Box(
+                        modifier = Modifier
+                            .weight(sakitRatio)
+                            .fillMaxHeight()
+                            .background(sakitColor)
+                    )
+                }
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            RekapMiniChip(
+                label = stringResource(R.string.rekap_stat_hadir),
+                value = row.hadir,
+                color = hadirColor,
+                modifier = Modifier.weight(1f)
+            )
+            RekapMiniChip(
+                label = stringResource(R.string.rekap_stat_izin),
+                value = row.izin,
+                color = izinColor,
+                modifier = Modifier.weight(1f)
+            )
+            RekapMiniChip(
+                label = stringResource(R.string.rekap_stat_sakit),
+                value = row.sakit,
+                color = sakitColor,
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun RekapMiniChip(
+    label: String,
+    value: Int,
+    color: Color,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f))
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(8.dp)
+                .clip(CircleShape)
+                .background(color)
+        )
+        Text(
+            text = "$label $value",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 

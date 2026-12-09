@@ -6,6 +6,7 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -32,8 +33,6 @@ import com.example.zonaabsensi.ui.login.LoginScreen
 import com.example.zonaabsensi.ui.profil.ProfilScreen
 import com.example.zonaabsensi.ui.riwayat.DetailAbsensiScreen
 import com.example.zonaabsensi.ui.riwayat.RiwayatScreen
-import com.example.zonaabsensi.ui.theme.BrandPrimary
-import com.example.zonaabsensi.ui.theme.SurfacePrimary
 
 private object Routes {
     const val Login = "login"
@@ -84,9 +83,10 @@ fun AbsenKuNav(userPreferences: UserPreferences) {
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar(containerColor = SurfacePrimary) {
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                     destinations.forEach { destination ->
                         NavigationBarItem(
                             selected = currentRoute == destination.route,
@@ -107,9 +107,9 @@ fun AbsenKuNav(userPreferences: UserPreferences) {
                             },
                             label = { Text(stringResource(destination.labelRes)) },
                             colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = BrandPrimary,
-                                selectedTextColor = BrandPrimary,
-                                indicatorColor = BrandPrimary.copy(alpha = 0.12f)
+                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
                             )
                         )
                     }

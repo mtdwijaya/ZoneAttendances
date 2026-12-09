@@ -6,7 +6,16 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+val secretsExampleFile = rootProject.file("secrets.properties.example")
 val secretsFile = rootProject.file("secrets.properties")
+if (!secretsFile.exists() && secretsExampleFile.exists()) {
+    secretsExampleFile.copyTo(secretsFile)
+    logger.warn(
+        "secrets.properties belum ada — disalin otomatis dari secrets.properties.example. " +
+            "Isi MAPS_API_KEY dan kredensial login sebelum menjalankan fitur peta/login."
+    )
+}
+
 val secrets = Properties().apply {
     if (secretsFile.exists()) {
         secretsFile.inputStream().use { load(it) }
@@ -34,9 +43,17 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        val mapsApiKey = secret("MAPS_API_KEY")
-        require(mapsApiKey.isNotBlank()) {
-            "MAPS_API_KEY belum diisi. Salin secrets.properties.example → secrets.properties lalu isi key-nya."
+        // Jangan gagalkan sync saat clone: placeholder tetap diizinkan agar Gradle bisa sync.
+        // Peta baru berfungsi setelah MAPS_API_KEY diganti key asli di secrets.properties.
+        val mapsApiKey = secret("MAPS_API_KEY", "MISSING_MAPS_API_KEY")
+        val mapsKeyReady = mapsApiKey.isNotBlank() &&
+            !mapsApiKey.startsWith("YOUR_") &&
+            mapsApiKey != "MISSING_MAPS_API_KEY"
+        if (!mapsKeyReady) {
+            logger.warn(
+                "MAPS_API_KEY belum diisi di secrets.properties. " +
+                    "Sync tetap lanjut, tetapi Google Maps tidak akan berfungsi sampai key diisi."
+            )
         }
         manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
 

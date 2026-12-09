@@ -39,6 +39,8 @@
     <string name="nama">Nama</string>
     <string name="nim">NIM</string>
     <string name="simpan">Simpan</string>
+    <string name="batal">Batal</string>
+    <string name="edit_profil">Edit profil</string>
     <string name="mode_gelap">Mode gelap</string>
     <string name="profil_tersimpan">Profil disimpan</string>
     <string name="mengambil_lokasi">Mengambil lokasi…</string>

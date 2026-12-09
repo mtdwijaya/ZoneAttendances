@@ -39,10 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.zonaabsensi.R
-import com.example.zonaabsensi.ui.theme.BgGradientEnd
-import com.example.zonaabsensi.ui.theme.BgGradientStart
-import com.example.zonaabsensi.ui.theme.BrandPrimary
-import com.example.zonaabsensi.ui.theme.SurfacePrimary
+import com.example.zonaabsensi.ui.theme.appGradientColors
 
 @Composable
 fun LoginScreen(
@@ -50,12 +47,14 @@ fun LoginScreen(
     viewModel: LoginViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val (gradientStart, gradientEnd) = appGradientColors()
+    val primary = MaterialTheme.colorScheme.primary
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(
-                Brush.verticalGradient(listOf(BgGradientStart, BgGradientEnd))
+                Brush.verticalGradient(listOf(gradientStart, gradientEnd))
             )
     ) {
         Column(
@@ -69,7 +68,7 @@ fun LoginScreen(
             Text(
                 text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.displaySmall,
-                color = BrandPrimary
+                color = primary
             )
             Text(
                 text = stringResource(R.string.login_subtitle),
@@ -80,7 +79,9 @@ fun LoginScreen(
 
             Card(
                 shape = RoundedCornerShape(28.dp),
-                colors = CardDefaults.cardColors(containerColor = SurfacePrimary),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                ),
                 elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -103,8 +104,8 @@ fun LoginScreen(
                         singleLine = true,
                         shape = RoundedCornerShape(16.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = BrandPrimary,
-                            cursorColor = BrandPrimary
+                            focusedBorderColor = primary,
+                            cursorColor = primary
                         ),
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -120,8 +121,8 @@ fun LoginScreen(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         shape = RoundedCornerShape(16.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = BrandPrimary,
-                            cursorColor = BrandPrimary
+                            focusedBorderColor = primary,
+                            cursorColor = primary
                         ),
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -138,8 +139,8 @@ fun LoginScreen(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         shape = RoundedCornerShape(16.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = BrandPrimary,
-                            cursorColor = BrandPrimary
+                            focusedBorderColor = primary,
+                            cursorColor = primary
                         ),
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -158,7 +159,7 @@ fun LoginScreen(
                         onClick = { viewModel.login(onLoginSuccess) },
                         enabled = !state.isLoading,
                         shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
+                        colors = ButtonDefaults.buttonColors(containerColor = primary),
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(52.dp)

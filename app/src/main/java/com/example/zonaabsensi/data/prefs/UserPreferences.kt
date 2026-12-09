@@ -42,6 +42,13 @@ class UserPreferences(private val context: Context) {
         }
     }
 
+    suspend fun updateProfile(nama: String, nim: String) {
+        context.dataStore.edit { prefs ->
+            prefs[namaKey] = nama.trim()
+            prefs[nimKey] = nim.trim()
+        }
+    }
+
     suspend fun logout() {
         context.dataStore.edit { prefs ->
             prefs.remove(namaKey)

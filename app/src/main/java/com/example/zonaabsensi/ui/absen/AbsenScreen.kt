@@ -61,14 +61,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.zonaabsensi.R
 import com.example.zonaabsensi.config.CampusConfig
-import com.example.zonaabsensi.ui.theme.BgGradientEnd
-import com.example.zonaabsensi.ui.theme.BgGradientStart
-import com.example.zonaabsensi.ui.theme.BrandPrimary
-import com.example.zonaabsensi.ui.theme.BrandPrimaryStrong
 import com.example.zonaabsensi.ui.theme.MapCircleFill
 import com.example.zonaabsensi.ui.theme.MapCircleStroke
 import com.example.zonaabsensi.ui.theme.SuccessGreen
-import com.example.zonaabsensi.ui.theme.SurfacePrimary
+import com.example.zonaabsensi.ui.theme.appGradientColors
 import com.example.zonaabsensi.ui.util.Formatters
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
@@ -151,10 +147,14 @@ fun AbsenScreen(
         !state.isCheckingIn &&
         !state.isCheckingOut
 
+    val (gradientStart, gradientEnd) = appGradientColors()
+    val primary = MaterialTheme.colorScheme.primary
+    val surface = MaterialTheme.colorScheme.surface
+
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(BgGradientStart, BgGradientEnd)))
+            .background(Brush.verticalGradient(listOf(gradientStart, gradientEnd)))
     ) {
         Column(
             modifier = Modifier
@@ -166,7 +166,7 @@ fun AbsenScreen(
             Text(
                 text = stringResource(R.string.tab_absen),
                 style = MaterialTheme.typography.headlineSmall,
-                color = BrandPrimaryStrong
+                color = primary
             )
 
             StatusBanner(
@@ -254,7 +254,7 @@ fun AbsenScreen(
 
             Card(
                 shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = SurfacePrimary),
+                colors = CardDefaults.cardColors(containerColor = surface),
                 elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -300,26 +300,26 @@ fun AbsenScreen(
                         modifier = Modifier
                             .align(Alignment.TopEnd)
                             .padding(10.dp)
-                            .background(SurfacePrimary, CircleShape)
+                            .background(surface, CircleShape)
                     ) {
                         if (state.isLoadingLocation) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(18.dp),
                                 strokeWidth = 2.dp,
-                                color = BrandPrimary
+                                color = primary
                             )
                         } else {
                             Icon(
                                 imageVector = Icons.Filled.MyLocation,
                                 contentDescription = stringResource(R.string.perbarui_lokasi),
-                                tint = BrandPrimary
+                                tint = primary
                             )
                         }
                     }
 
                     Card(
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = SurfacePrimary),
+                        colors = CardDefaults.cardColors(containerColor = surface),
                         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
@@ -335,13 +335,13 @@ fun AbsenScreen(
                                 modifier = Modifier
                                     .size(42.dp)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(BrandPrimary.copy(alpha = 0.12f)),
+                                    .background(primary.copy(alpha = 0.12f)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.Apartment,
                                     contentDescription = null,
-                                    tint = BrandPrimary
+                                    tint = primary
                                 )
                             }
                             Column(modifier = Modifier.weight(1f)) {
@@ -376,8 +376,8 @@ fun AbsenScreen(
                 enabled = canCheckIn,
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = BrandPrimary,
-                    disabledContainerColor = BrandPrimary.copy(alpha = 0.35f)
+                    containerColor = primary,
+                    disabledContainerColor = primary.copy(alpha = 0.35f)
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -385,7 +385,7 @@ fun AbsenScreen(
             ) {
                 if (state.isCheckingIn) {
                     CircularProgressIndicator(
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onPrimary,
                         strokeWidth = 2.dp,
                         modifier = Modifier.size(22.dp)
                     )
@@ -399,7 +399,7 @@ fun AbsenScreen(
                 enabled = canCheckOut,
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = BrandPrimary
+                    contentColor = primary
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -407,7 +407,7 @@ fun AbsenScreen(
             ) {
                 if (state.isCheckingOut) {
                     CircularProgressIndicator(
-                        color = BrandPrimary,
+                        color = primary,
                         strokeWidth = 2.dp,
                         modifier = Modifier.size(22.dp)
                     )
@@ -429,7 +429,7 @@ private fun StatusBanner(
     jarakMeter: Float?
 ) {
     val background = when {
-        isLoading -> BrandPrimary.copy(alpha = 0.75f)
+        isLoading -> MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
         dalamArea -> SuccessGreen
         else -> MaterialTheme.colorScheme.error
     }
@@ -473,21 +473,22 @@ private fun StatusBanner(
 
 @Composable
 private fun ActiveSessionBanner(mataKuliah: String) {
+    val primary = MaterialTheme.colorScheme.primary
     Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = BrandPrimary.copy(alpha = 0.12f)),
+        colors = CardDefaults.cardColors(containerColor = primary.copy(alpha = 0.12f)),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Text(
                 text = stringResource(R.string.sedang_check_in),
                 style = MaterialTheme.typography.labelMedium,
-                color = BrandPrimaryStrong
+                color = primary
             )
             Text(
                 text = mataKuliah,
                 style = MaterialTheme.typography.titleMedium,
-                color = BrandPrimaryStrong
+                color = primary
             )
             Text(
                 text = stringResource(R.string.checkout_sebelum_lanjut),

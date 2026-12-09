@@ -46,7 +46,8 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
             }
             return
         }
-        if (!AuthConfig.matches(state.nama, state.nim, state.password)) {
+        val mahasiswa = AuthConfig.resolve(state.nama, state.nim, state.password)
+        if (mahasiswa == null) {
             _uiState.update {
                 it.copy(errorMessage = getApplication<Application>().getString(R.string.login_gagal))
             }
@@ -55,7 +56,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            preferences.login(state.nama.trim(), state.nim.trim())
+            preferences.login(mahasiswa.nama, mahasiswa.nim, mahasiswa.kelas)
             _uiState.update { it.copy(isLoading = false) }
             onSuccess()
         }

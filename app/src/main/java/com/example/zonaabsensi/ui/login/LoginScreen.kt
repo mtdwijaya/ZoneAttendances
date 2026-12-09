@@ -93,6 +93,11 @@ fun LoginScreen(
                         text = stringResource(R.string.login_title),
                         style = MaterialTheme.typography.titleLarge
                     )
+                    Text(
+                        text = stringResource(R.string.login_demo_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
 
                     OutlinedTextField(
                         value = state.nama,

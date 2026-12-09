@@ -6,6 +6,7 @@ import androidx.room.PrimaryKey
 @Entity(tableName = "absensi")
 data class AbsensiEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val nim: String = "",
     val mataKuliah: String,
     val waktu: Long,
     val latitude: Double,

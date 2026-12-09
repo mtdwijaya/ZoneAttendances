@@ -9,8 +9,8 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface AbsensiDao {
-    @Query("SELECT * FROM absensi ORDER BY waktu DESC")
-    fun observeAll(): Flow<List<AbsensiEntity>>
+    @Query("SELECT * FROM absensi WHERE nim = :nim ORDER BY waktu DESC")
+    fun observeByNim(nim: String): Flow<List<AbsensiEntity>>
 
     @Query("SELECT * FROM absensi WHERE id = :id")
     fun observeById(id: Long): Flow<AbsensiEntity?>
@@ -21,32 +21,34 @@ interface AbsensiDao {
     @Query(
         """
         SELECT * FROM absensi
-        WHERE checkOutWaktu IS NULL
+        WHERE nim = :nim AND checkOutWaktu IS NULL
         ORDER BY waktu DESC
         LIMIT 1
         """
     )
-    fun observeActiveSession(): Flow<AbsensiEntity?>
+    fun observeActiveSession(nim: String): Flow<AbsensiEntity?>
 
     @Query(
         """
         SELECT * FROM absensi
-        WHERE checkOutWaktu IS NULL
+        WHERE nim = :nim AND checkOutWaktu IS NULL
         ORDER BY waktu DESC
         LIMIT 1
         """
     )
-    suspend fun getActiveSession(): AbsensiEntity?
+    suspend fun getActiveSession(nim: String): AbsensiEntity?
 
     @Query(
         """
         SELECT COUNT(*) FROM absensi
-        WHERE mataKuliah = :mataKuliah
+        WHERE nim = :nim
+          AND mataKuliah = :mataKuliah
           AND waktu >= :startOfDay
           AND waktu < :endOfDay
         """
     )
     suspend fun countForCourseOnDay(
+        nim: String,
         mataKuliah: String,
         startOfDay: Long,
         endOfDay: Long

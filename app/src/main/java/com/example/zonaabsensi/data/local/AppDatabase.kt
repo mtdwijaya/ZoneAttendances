@@ -5,9 +5,14 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-@Database(entities = [AbsensiEntity::class], version = 2, exportSchema = false)
+@Database(
+    entities = [AbsensiEntity::class, IzinEntity::class],
+    version = 3,
+    exportSchema = false
+)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun absensiDao(): AbsensiDao
+    abstract fun izinDao(): IzinDao
 
     companion object {
         @Volatile

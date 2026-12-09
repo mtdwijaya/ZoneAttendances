@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.zonaabsensi.AbsenKuApp
+import com.example.zonaabsensi.config.MahasiswaCatalog
 import com.example.zonaabsensi.data.prefs.UserProfile
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -72,8 +73,10 @@ class ProfilViewModel(application: Application) : AndroidViewModel(application) 
             _uiState.update { it.copy(errorMessage = "Nama dan NIM wajib diisi.") }
             return
         }
+        val fromCatalog = MahasiswaCatalog.findByNim(nim)
+        val kelas = fromCatalog?.kelas ?: profile.value.kelas
         viewModelScope.launch {
-            preferences.updateProfile(nama, nim)
+            preferences.updateProfile(nama, nim, kelas)
             _uiState.update {
                 it.copy(
                     isEditing = false,

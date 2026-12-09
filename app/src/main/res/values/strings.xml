@@ -6,11 +6,14 @@
 
     <string name="login_title">Masuk</string>
     <string name="login_subtitle">Absensi lokasi kampus yang aman</string>
+    <string name="login_demo_hint">Demo password: 123456 — contoh: Muhammad Tias… / 09031382429165 (SIBIL 5A)</string>
     <string name="password">Password</string>
     <string name="masuk">Masuk</string>
     <string name="logout">Keluar</string>
     <string name="login_wajib_isi">Nama, NIM, dan password wajib diisi.</string>
     <string name="login_gagal">Login gagal. Periksa nama, NIM, dan password.</string>
+
+    <string name="kelas_value">Kelas %1$s</string>
 
     <string name="check_in">Check-In</string>
     <string name="check_out">Check-Out</string>
@@ -30,11 +33,42 @@
     <string name="sedang_check_in">Sedang check-in</string>
     <string name="checkout_sebelum_lanjut">Checkout dulu sebelum lanjut ke mata kuliah berikutnya.</string>
 
+    <string name="ajukan_izin_sakit">Ajukan izin / sakit</string>
+    <string name="jenis_pengajuan">Jenis pengajuan</string>
+    <string name="jenis_izin">Izin</string>
+    <string name="jenis_sakit">Sakit</string>
+    <string name="tanggal">Tanggal</string>
+    <string name="tanggal_izin_value">Tanggal: %1$s</string>
+    <string name="alasan">Alasan</string>
+    <string name="bukti_opsional">Bukti (opsional)</string>
+    <string name="pilih_foto">Pilih foto</string>
+    <string name="hapus_foto">Hapus foto</string>
+    <string name="foto_terpilih">Foto terpilih</string>
+    <string name="kirim_pengajuan">Kirim pengajuan</string>
+    <string name="izin_wajib_isi">Mata kuliah dan alasan wajib diisi.</string>
+    <string name="izin_sudah_check_in">Tidak bisa mengajukan: Anda sudah check-in MK ini pada tanggal tersebut.</string>
+    <string name="izin_sudah_ada">Sudah ada pengajuan izin/sakit untuk MK ini pada tanggal tersebut.</string>
+    <string name="bukti_gagal_disimpan">Foto gagal disimpan. Coba pilih ulang.</string>
+    <string name="detail_izin">Detail izin / sakit</string>
+    <string name="status">Status</string>
+    <string name="status_menunggu">Menunggu</string>
+    <string name="status_disetujui">Disetujui</string>
+    <string name="status_ditolak">Ditolak</string>
+    <string name="badge_hadir">Hadir</string>
+    <string name="simulasi_admin_hint">Demo admin: setujui atau tolak pengajuan ini.</string>
+    <string name="simulasi_setujui">Simulasi setujui</string>
+    <string name="simulasi_tolak">Simulasi tolak</string>
+    <string name="izin_disetujui_simulasi">Pengajuan disetujui (simulasi admin).</string>
+    <string name="izin_ditolak_simulasi">Pengajuan ditolak (simulasi admin).</string>
+
+    <string name="rekap_kehadiran">Rekap kehadiran</string>
+    <string name="rekap_mk_value">Hadir %1$d · Izin %2$d · Sakit %3$d</string>
+
     <string name="terkirim">Terkirim</string>
     <string name="belum_terkirim">Belum terkirim</string>
     <string name="kirim_ulang">Kirim ulang</string>
     <string name="riwayat_kosong">Belum ada riwayat absensi</string>
-    <string name="riwayat_kosong_hint">Absensi yang berhasil akan muncul di sini.</string>
+    <string name="riwayat_kosong_hint">Absensi dan izin/sakit akan muncul di sini.</string>
     <string name="detail_absensi">Detail absensi</string>
     <string name="nama">Nama</string>
     <string name="nim">NIM</string>

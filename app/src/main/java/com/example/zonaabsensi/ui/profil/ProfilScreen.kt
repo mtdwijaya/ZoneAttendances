@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.zonaabsensi.R
+import com.example.zonaabsensi.config.MahasiswaCatalog
 import com.example.zonaabsensi.ui.theme.appGradientColors
 
 @Composable
@@ -203,6 +204,20 @@ fun ProfilScreen(
                                 .fillMaxWidth()
                                 .padding(top = 4.dp)
                         )
+                        val kelasLabel = profile.kelas.ifBlank {
+                            MahasiswaCatalog.findByNim(profile.nim)?.kelas.orEmpty()
+                        }
+                        if (kelasLabel.isNotBlank()) {
+                            Text(
+                                text = stringResource(R.string.kelas_value, kelasLabel),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 4.dp)
+                            )
+                        }
                         Spacer(modifier = Modifier.height(14.dp))
                         OutlinedButton(
                             onClick = { viewModel.startEdit(profile.nama, profile.nim) },

@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.zonaabsensi.AbsenKuApp
 import com.example.zonaabsensi.R
 import com.example.zonaabsensi.data.local.AbsensiEntity
+import com.example.zonaabsensi.data.repository.RekapMk
+import com.example.zonaabsensi.data.repository.RiwayatItem
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,7 +25,13 @@ data class RiwayatUiState(
 class RiwayatViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = (application as AbsenKuApp).absensiRepository
 
-    val absensiList: StateFlow<List<AbsensiEntity>> = repository.observeAll()
+    val riwayatList: StateFlow<List<RiwayatItem>> = repository.observeRiwayat()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val rekapList: StateFlow<List<RekapMk>> = repository.observeRekap()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val absensiList: StateFlow<List<AbsensiEntity>> = repository.observeAbsensi()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val _uiState = MutableStateFlow(RiwayatUiState())
@@ -41,6 +49,24 @@ class RiwayatViewModel(application: Application) : AndroidViewModel(application)
                     ),
                     messageIsError = !ok
                 )
+            }
+        }
+    }
+
+    fun setujuiIzin(id: Long) {
+        viewModelScope.launch {
+            repository.setujuiIzin(id)
+            _uiState.update {
+                it.copy(message = getApplication<Application>().getString(R.string.izin_disetujui_simulasi))
+            }
+        }
+    }
+
+    fun tolakIzin(id: Long) {
+        viewModelScope.launch {
+            repository.tolakIzin(id)
+            _uiState.update {
+                it.copy(message = getApplication<Application>().getString(R.string.izin_ditolak_simulasi))
             }
         }
     }

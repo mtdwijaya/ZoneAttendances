@@ -79,6 +79,7 @@ import com.google.maps.android.compose.rememberCameraPositionState
 
 @Composable
 fun AbsenScreen(
+    onAjukanIzin: () -> Unit = {},
     viewModel: AbsenViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -168,6 +169,13 @@ fun AbsenScreen(
                 style = MaterialTheme.typography.headlineSmall,
                 color = primary
             )
+            if (state.kelas.isNotBlank()) {
+                Text(
+                    text = stringResource(R.string.kelas_value, state.kelas),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
             StatusBanner(
                 dalamArea = state.dalamArea,
@@ -414,6 +422,16 @@ fun AbsenScreen(
                 } else {
                     Text(stringResource(R.string.check_out))
                 }
+            }
+
+            OutlinedButton(
+                onClick = onAjukanIzin,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(54.dp)
+            ) {
+                Text(stringResource(R.string.ajukan_izin_sakit))
             }
 
             Spacer(modifier = Modifier.height(8.dp))

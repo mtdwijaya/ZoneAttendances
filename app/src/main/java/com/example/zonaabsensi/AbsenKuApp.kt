@@ -25,6 +25,7 @@ class AbsenKuApp : Application() {
         val db = AppDatabase.getInstance(this)
         absensiRepository = AbsensiRepository(
             dao = db.absensiDao(),
+            izinDao = db.izinDao(),
             api = NetworkModule.createApi(),
             userPreferences = userPreferences
         )

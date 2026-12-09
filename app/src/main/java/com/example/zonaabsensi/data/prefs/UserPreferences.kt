@@ -15,6 +15,7 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(na
 data class UserProfile(
     val nama: String = "",
     val nim: String = "",
+    val kelas: String = "",
     val darkMode: Boolean = false,
     val isLoggedIn: Boolean = false
 )
@@ -22,6 +23,7 @@ data class UserProfile(
 class UserPreferences(private val context: Context) {
     private val namaKey = stringPreferencesKey("nama")
     private val nimKey = stringPreferencesKey("nim")
+    private val kelasKey = stringPreferencesKey("kelas")
     private val darkModeKey = booleanPreferencesKey("dark_mode")
     private val loggedInKey = booleanPreferencesKey("is_logged_in")
 
@@ -29,23 +31,26 @@ class UserPreferences(private val context: Context) {
         UserProfile(
             nama = prefs[namaKey].orEmpty(),
             nim = prefs[nimKey].orEmpty(),
+            kelas = prefs[kelasKey].orEmpty(),
             darkMode = prefs[darkModeKey] ?: false,
             isLoggedIn = prefs[loggedInKey] ?: false
         )
     }
 
-    suspend fun login(nama: String, nim: String) {
+    suspend fun login(nama: String, nim: String, kelas: String) {
         context.dataStore.edit { prefs ->
             prefs[namaKey] = nama.trim()
             prefs[nimKey] = nim.trim()
+            prefs[kelasKey] = kelas.trim()
             prefs[loggedInKey] = true
         }
     }
 
-    suspend fun updateProfile(nama: String, nim: String) {
+    suspend fun updateProfile(nama: String, nim: String, kelas: String) {
         context.dataStore.edit { prefs ->
             prefs[namaKey] = nama.trim()
             prefs[nimKey] = nim.trim()
+            prefs[kelasKey] = kelas.trim()
         }
     }
 
@@ -53,6 +58,7 @@ class UserPreferences(private val context: Context) {
         context.dataStore.edit { prefs ->
             prefs.remove(namaKey)
             prefs.remove(nimKey)
+            prefs.remove(kelasKey)
             prefs[loggedInKey] = false
         }
     }

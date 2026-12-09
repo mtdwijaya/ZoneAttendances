@@ -12,7 +12,7 @@ if (!secretsFile.exists() && secretsExampleFile.exists()) {
     secretsExampleFile.copyTo(secretsFile)
     logger.warn(
         "secrets.properties belum ada — disalin otomatis dari secrets.properties.example. " +
-            "Isi MAPS_API_KEY dan kredensial login sebelum menjalankan fitur peta/login."
+            "Isi MAPS_API_KEY sebelum menjalankan fitur peta."
     )
 }
 
@@ -24,9 +24,6 @@ val secrets = Properties().apply {
 
 fun secret(name: String, fallback: String = ""): String =
     (secrets.getProperty(name) ?: fallback).trim()
-
-fun escapeForBuildConfig(value: String): String =
-    value.replace("\\", "\\\\").replace("\"", "\\\"")
 
 android {
     namespace = "com.example.zonaabsensi"
@@ -56,10 +53,6 @@ android {
             )
         }
         manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
-
-        buildConfigField("String", "AUTH_NAMA", "\"${escapeForBuildConfig(secret("AUTH_NAMA"))}\"")
-        buildConfigField("String", "AUTH_NIM", "\"${escapeForBuildConfig(secret("AUTH_NIM"))}\"")
-        buildConfigField("String", "AUTH_PASSWORD", "\"${escapeForBuildConfig(secret("AUTH_PASSWORD"))}\"")
     }
 
     buildTypes {
@@ -75,7 +68,6 @@ android {
     }
     buildFeatures {
         compose = true
-        buildConfig = true
     }
 }
 

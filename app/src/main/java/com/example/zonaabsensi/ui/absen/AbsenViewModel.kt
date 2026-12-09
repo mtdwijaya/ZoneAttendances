@@ -5,7 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.zonaabsensi.AbsenKuApp
 import com.example.zonaabsensi.R
-import com.example.zonaabsensi.config.CampusConfig
+import com.example.zonaabsensi.config.MahasiswaCatalog
 import com.example.zonaabsensi.data.local.AbsensiEntity
 import com.example.zonaabsensi.data.repository.CheckInResult
 import com.example.zonaabsensi.data.repository.CheckOutResult
@@ -19,8 +19,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class AbsenUiState(
-    val mataKuliahOptions: List<String> = CampusConfig.MATA_KULIAH,
+    val mataKuliahOptions: List<String> = emptyList(),
     val selectedMataKuliah: String? = null,
+    val kelas: String = "",
     val isLoadingLocation: Boolean = false,
     val isCheckingIn: Boolean = false,
     val isCheckingOut: Boolean = false,
@@ -43,12 +44,30 @@ class AbsenViewModel(application: Application) : AndroidViewModel(application) {
     private val app = application as AbsenKuApp
     private val repository = app.absensiRepository
     private val locationHelper = app.locationHelper
+    private val preferences = app.userPreferences
 
     private val _uiState = MutableStateFlow(AbsenUiState())
     val uiState: StateFlow<AbsenUiState> = _uiState.asStateFlow()
 
     val activeSession: StateFlow<AbsensiEntity?> = repository.observeActiveSession()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    init {
+        viewModelScope.launch {
+            preferences.profile.collect { profile ->
+                val mahasiswa = MahasiswaCatalog.findByNim(profile.nim)
+                val krs = mahasiswa?.krs.orEmpty()
+                _uiState.update { state ->
+                    val selected = state.selectedMataKuliah?.takeIf { it in krs }
+                    state.copy(
+                        mataKuliahOptions = krs,
+                        selectedMataKuliah = selected,
+                        kelas = profile.kelas.ifBlank { mahasiswa?.kelas.orEmpty() }
+                    )
+                }
+            }
+        }
+    }
 
     fun selectMataKuliah(value: String) {
         _uiState.update { it.copy(selectedMataKuliah = value, message = null) }

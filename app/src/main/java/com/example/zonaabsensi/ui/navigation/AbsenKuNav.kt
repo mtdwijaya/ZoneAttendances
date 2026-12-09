@@ -29,9 +29,11 @@ import androidx.navigation.navArgument
 import com.example.zonaabsensi.R
 import com.example.zonaabsensi.data.prefs.UserPreferences
 import com.example.zonaabsensi.ui.absen.AbsenScreen
+import com.example.zonaabsensi.ui.izin.IzinScreen
 import com.example.zonaabsensi.ui.login.LoginScreen
 import com.example.zonaabsensi.ui.profil.ProfilScreen
 import com.example.zonaabsensi.ui.riwayat.DetailAbsensiScreen
+import com.example.zonaabsensi.ui.riwayat.DetailIzinScreen
 import com.example.zonaabsensi.ui.riwayat.RiwayatScreen
 
 private object Routes {
@@ -39,9 +41,12 @@ private object Routes {
     const val Absen = "absen"
     const val Riwayat = "riwayat"
     const val Profil = "profil"
+    const val Izin = "izin"
     const val Detail = "detail/{id}"
+    const val DetailIzin = "detail-izin/{id}"
 
     fun detail(id: Long) = "detail/$id"
+    fun detailIzin(id: Long) = "detail-izin/$id"
 }
 
 private data class TopLevelDestination(
@@ -132,12 +137,27 @@ fun AbsenKuNav(userPreferences: UserPreferences) {
                 )
             }
             composable(Routes.Absen) {
-                AbsenScreen()
+                AbsenScreen(
+                    onAjukanIzin = { navController.navigate(Routes.Izin) }
+                )
+            }
+            composable(Routes.Izin) {
+                IzinScreen(
+                    onBack = { navController.popBackStack() },
+                    onSubmitted = {
+                        navController.navigate(Routes.Riwayat) {
+                            popUpTo(Routes.Absen)
+                        }
+                    }
+                )
             }
             composable(Routes.Riwayat) {
                 RiwayatScreen(
-                    onOpenDetail = { id ->
+                    onOpenAbsensiDetail = { id ->
                         navController.navigate(Routes.detail(id))
+                    },
+                    onOpenIzinDetail = { id ->
+                        navController.navigate(Routes.detailIzin(id))
                     }
                 )
             }
@@ -157,6 +177,16 @@ fun AbsenKuNav(userPreferences: UserPreferences) {
                 val id = entry.arguments?.getLong("id") ?: return@composable
                 DetailAbsensiScreen(
                     absensiId = id,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+            composable(
+                route = Routes.DetailIzin,
+                arguments = listOf(navArgument("id") { type = NavType.LongType })
+            ) { entry ->
+                val id = entry.arguments?.getLong("id") ?: return@composable
+                DetailIzinScreen(
+                    izinId = id,
                     onBack = { navController.popBackStack() }
                 )
             }

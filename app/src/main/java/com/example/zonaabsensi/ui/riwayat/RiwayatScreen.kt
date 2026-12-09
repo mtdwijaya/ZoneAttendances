@@ -42,7 +42,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -151,13 +150,20 @@ private fun RekapCard(rekap: List<RekapMk>) {
     val totalIzin = rekap.sumOf { it.izin }
     val totalSakit = rekap.sumOf { it.sakit }
     val totalSesi = totalHadir + totalIzin + totalSakit
+    // Design tokens via Color.kt + Theme colorScheme
     val hadirColor = SuccessGreen
-    val izinColor = MaterialTheme.colorScheme.tertiary
+    val izinColor = MaterialTheme.colorScheme.secondary
     val sakitColor = MaterialTheme.colorScheme.error
+    val primary = MaterialTheme.colorScheme.primary
+    val primaryContainer = MaterialTheme.colorScheme.primaryContainer
+    val surface = MaterialTheme.colorScheme.surface
+    val surfaceVariant = MaterialTheme.colorScheme.surfaceVariant
+    val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
+    val outline = MaterialTheme.colorScheme.outline
 
     Card(
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = Modifier
             .fillMaxWidth()
@@ -167,14 +173,7 @@ private fun RekapCard(rekap: List<RekapMk>) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(
-                        Brush.horizontalGradient(
-                            listOf(
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.06f)
-                            )
-                        )
-                    )
+                    .background(primaryContainer)
                     .padding(16.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -182,13 +181,13 @@ private fun RekapCard(rekap: List<RekapMk>) {
                         modifier = Modifier
                             .size(44.dp)
                             .clip(RoundedCornerShape(14.dp))
-                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)),
+                            .background(primary.copy(alpha = 0.15f)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.BarChart,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = primary
                         )
                     }
                     Spacer(modifier = Modifier.width(12.dp))
@@ -196,12 +195,13 @@ private fun RekapCard(rekap: List<RekapMk>) {
                         Text(
                             text = stringResource(R.string.rekap_kehadiran),
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Text(
                             text = stringResource(R.string.rekap_subtitle),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = onSurfaceVariant
                         )
                     }
                 }
@@ -219,6 +219,7 @@ private fun RekapCard(rekap: List<RekapMk>) {
                         label = stringResource(R.string.rekap_stat_hadir),
                         value = totalHadir,
                         color = hadirColor,
+                        containerColor = hadirColor.copy(alpha = 0.12f),
                         icon = Icons.Filled.CheckCircle,
                         modifier = Modifier.weight(1f)
                     )
@@ -226,6 +227,7 @@ private fun RekapCard(rekap: List<RekapMk>) {
                         label = stringResource(R.string.rekap_stat_izin),
                         value = totalIzin,
                         color = izinColor,
+                        containerColor = izinColor.copy(alpha = 0.12f),
                         icon = Icons.Filled.EventBusy,
                         modifier = Modifier.weight(1f)
                     )
@@ -233,6 +235,7 @@ private fun RekapCard(rekap: List<RekapMk>) {
                         label = stringResource(R.string.rekap_stat_sakit),
                         value = totalSakit,
                         color = sakitColor,
+                        containerColor = sakitColor.copy(alpha = 0.12f),
                         icon = Icons.Filled.LocalHospital,
                         modifier = Modifier.weight(1f)
                     )
@@ -241,20 +244,19 @@ private fun RekapCard(rekap: List<RekapMk>) {
                 Text(
                     text = stringResource(R.string.rekap_total_label) + ": $totalSesi",
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = onSurfaceVariant
                 )
 
                 rekap.forEachIndexed { index, row ->
                     if (index > 0) {
-                        HorizontalDivider(
-                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
-                        )
+                        HorizontalDivider(color = outline.copy(alpha = 0.4f))
                     }
                     RekapMkRow(
                         row = row,
                         hadirColor = hadirColor,
                         izinColor = izinColor,
-                        sakitColor = sakitColor
+                        sakitColor = sakitColor,
+                        trackColor = surfaceVariant
                     )
                 }
             }
@@ -267,13 +269,14 @@ private fun RekapSummaryStat(
     label: String,
     value: Int,
     color: Color,
+    containerColor: Color,
     icon: ImageVector,
     modifier: Modifier = Modifier
 ) {
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
-            .background(color.copy(alpha = 0.12f))
+            .background(containerColor)
             .padding(vertical = 12.dp, horizontal = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -303,7 +306,8 @@ private fun RekapMkRow(
     row: RekapMk,
     hadirColor: Color,
     izinColor: Color,
-    sakitColor: Color
+    sakitColor: Color,
+    trackColor: Color
 ) {
     val total = row.hadir + row.izin + row.sakit
     val hadirRatio = if (total > 0) row.hadir.toFloat() / total else 0f
@@ -318,6 +322,7 @@ private fun RekapMkRow(
             text = row.mataKuliah,
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -333,8 +338,8 @@ private fun RekapMkRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(8.dp)
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(trackColor)
             ) {
                 if (hadirRatio > 0f) {
                     Box(
@@ -398,8 +403,8 @@ private fun RekapMiniChip(
 ) {
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f))
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
             .padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)

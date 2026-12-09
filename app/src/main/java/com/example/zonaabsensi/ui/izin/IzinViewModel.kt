@@ -9,19 +9,19 @@ import com.example.zonaabsensi.R
 import com.example.zonaabsensi.config.MahasiswaCatalog
 import com.example.zonaabsensi.data.local.JenisIzin
 import com.example.zonaabsensi.data.repository.AjukanIzinResult
-import com.example.zonaabsensi.util.BuktiImageStore
+import com.example.zonaabsensi.util.AppImageStore
+import com.example.zonaabsensi.util.DateUtils
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.util.Calendar
 
 data class IzinUiState(
     val mataKuliahOptions: List<String> = emptyList(),
     val selectedMataKuliah: String? = null,
     val jenis: JenisIzin = JenisIzin.IZIN,
-    val tanggalMillis: Long = startOfToday(),
+    val tanggalMillis: Long = DateUtils.startOfTodayUtc(),
     val alasan: String = "",
     val buktiUri: Uri? = null,
     val buktiPath: String? = null,
@@ -29,15 +29,6 @@ data class IzinUiState(
     val errorMessage: String? = null,
     val success: Boolean = false
 )
-
-private fun startOfToday(): Long {
-    return Calendar.getInstance().apply {
-        set(Calendar.HOUR_OF_DAY, 0)
-        set(Calendar.MINUTE, 0)
-        set(Calendar.SECOND, 0)
-        set(Calendar.MILLISECOND, 0)
-    }.timeInMillis
-}
 
 class IzinViewModel(application: Application) : AndroidViewModel(application) {
     private val app = application as AbsenKuApp
@@ -49,8 +40,13 @@ class IzinViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         viewModelScope.launch {
+            preferences.ensureKelasSynced()
             preferences.profile.collect { profile ->
-                val krs = MahasiswaCatalog.krsForNim(profile.nim)
+                val mahasiswa = MahasiswaCatalog.findByNim(profile.nim)
+                    ?: MahasiswaCatalog.mahasiswa.firstOrNull {
+                        it.nama.equals(profile.nama, ignoreCase = true)
+                    }
+                val krs = mahasiswa?.krs.orEmpty()
                 _uiState.update { state ->
                     state.copy(
                         mataKuliahOptions = krs,
@@ -70,6 +66,14 @@ class IzinViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setTanggal(millis: Long) {
+        if (!DateUtils.isOnOrAfterToday(millis)) {
+            _uiState.update {
+                it.copy(
+                    errorMessage = getApplication<Application>().getString(R.string.tanggal_tidak_boleh_mundur)
+                )
+            }
+            return
+        }
         _uiState.update { it.copy(tanggalMillis = millis, errorMessage = null) }
     }
 
@@ -82,7 +86,7 @@ class IzinViewModel(application: Application) : AndroidViewModel(application) {
             _uiState.update { it.copy(buktiUri = null, buktiPath = null) }
             return
         }
-        val path = BuktiImageStore.copyToInternal(getApplication(), uri)
+        val path = AppImageStore.copyToInternal(getApplication(), uri, folder = "bukti_izin")
         _uiState.update {
             it.copy(
                 buktiUri = uri,
@@ -106,6 +110,14 @@ class IzinViewModel(application: Application) : AndroidViewModel(application) {
         if (mk.isNullOrBlank() || state.alasan.isBlank()) {
             _uiState.update {
                 it.copy(errorMessage = getApplication<Application>().getString(R.string.izin_wajib_isi))
+            }
+            return
+        }
+        if (!DateUtils.isOnOrAfterToday(state.tanggalMillis)) {
+            _uiState.update {
+                it.copy(
+                    errorMessage = getApplication<Application>().getString(R.string.tanggal_tidak_boleh_mundur)
+                )
             }
             return
         }

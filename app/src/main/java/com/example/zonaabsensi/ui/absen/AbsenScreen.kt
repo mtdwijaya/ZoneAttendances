@@ -32,8 +32,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -45,9 +43,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -61,6 +57,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.zonaabsensi.R
 import com.example.zonaabsensi.config.CampusConfig
+import com.example.zonaabsensi.ui.components.MataKuliahPicker
 import com.example.zonaabsensi.ui.theme.MapCircleFill
 import com.example.zonaabsensi.ui.theme.MapCircleStroke
 import com.example.zonaabsensi.ui.theme.SuccessGreen
@@ -86,7 +83,6 @@ fun AbsenScreen(
     val activeSession by viewModel.activeSession.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
-    var dropdownExpanded by remember { mutableStateOf(false) }
 
     val campusLatLng = remember {
         LatLng(CampusConfig.LATITUDE, CampusConfig.LONGITUDE)
@@ -169,13 +165,15 @@ fun AbsenScreen(
                 style = MaterialTheme.typography.headlineSmall,
                 color = primary
             )
-            if (state.kelas.isNotBlank()) {
-                Text(
-                    text = stringResource(R.string.kelas_value, state.kelas),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            Text(
+                text = if (state.kelas.isNotBlank()) {
+                    stringResource(R.string.kelas_value, state.kelas)
+                } else {
+                    stringResource(R.string.kelas_belum_tersedia)
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
 
             StatusBanner(
                 dalamArea = state.dalamArea,
@@ -187,36 +185,16 @@ fun AbsenScreen(
                 ActiveSessionBanner(mataKuliah = activeSession!!.mataKuliah)
             }
 
-            Box(modifier = Modifier.fillMaxWidth()) {
-                OutlinedButton(
-                    onClick = { dropdownExpanded = true },
-                    enabled = !hasActiveSession,
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = when {
-                            hasActiveSession -> activeSession!!.mataKuliah
-                            state.selectedMataKuliah != null -> state.selectedMataKuliah!!
-                            else -> stringResource(R.string.pilih_mata_kuliah)
-                        }
-                    )
-                }
-                DropdownMenu(
-                    expanded = dropdownExpanded,
-                    onDismissRequest = { dropdownExpanded = false }
-                ) {
-                    state.mataKuliahOptions.forEach { course ->
-                        DropdownMenuItem(
-                            text = { Text(course) },
-                            onClick = {
-                                viewModel.selectMataKuliah(course)
-                                dropdownExpanded = false
-                            }
-                        )
-                    }
-                }
-            }
+            MataKuliahPicker(
+                options = state.mataKuliahOptions,
+                selected = if (hasActiveSession) {
+                    activeSession!!.mataKuliah
+                } else {
+                    state.selectedMataKuliah
+                },
+                onSelected = viewModel::selectMataKuliah,
+                enabled = !hasActiveSession
+            )
 
             when (state.locationError) {
                 LocationError.PermissionDenied -> {

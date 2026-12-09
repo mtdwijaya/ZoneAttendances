@@ -7,7 +7,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,8 +23,6 @@ import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -34,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -54,7 +52,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.zonaabsensi.R
 import com.example.zonaabsensi.data.local.JenisIzin
+import com.example.zonaabsensi.ui.components.MataKuliahPicker
 import com.example.zonaabsensi.ui.util.Formatters
+import com.example.zonaabsensi.util.DateUtils
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -64,9 +64,16 @@ fun IzinScreen(
     viewModel: IzinViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    var mkExpanded by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
-    val datePickerState = rememberDatePickerState(initialSelectedDateMillis = state.tanggalMillis)
+    val todayUtc = remember { DateUtils.startOfTodayUtc() }
+    val datePickerState = rememberDatePickerState(
+        initialSelectedDateMillis = state.tanggalMillis.coerceAtLeast(todayUtc),
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                return utcTimeMillis >= todayUtc
+            }
+        }
+    )
 
     val photoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
@@ -119,32 +126,11 @@ fun IzinScreen(
                 )
             }
 
-            Box(modifier = Modifier.fillMaxWidth()) {
-                OutlinedButton(
-                    onClick = { mkExpanded = true },
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = state.selectedMataKuliah
-                            ?: stringResource(R.string.pilih_mata_kuliah)
-                    )
-                }
-                DropdownMenu(
-                    expanded = mkExpanded,
-                    onDismissRequest = { mkExpanded = false }
-                ) {
-                    state.mataKuliahOptions.forEach { course ->
-                        DropdownMenuItem(
-                            text = { Text(course) },
-                            onClick = {
-                                viewModel.selectMataKuliah(course)
-                                mkExpanded = false
-                            }
-                        )
-                    }
-                }
-            }
+            MataKuliahPicker(
+                options = state.mataKuliahOptions,
+                selected = state.selectedMataKuliah,
+                onSelected = viewModel::selectMataKuliah
+            )
 
             OutlinedButton(
                 onClick = { showDatePicker = true },
@@ -158,6 +144,11 @@ fun IzinScreen(
                     )
                 )
             }
+            Text(
+                text = stringResource(R.string.tanggal_hanya_ke_depan),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
 
             OutlinedTextField(
                 value = state.alasan,

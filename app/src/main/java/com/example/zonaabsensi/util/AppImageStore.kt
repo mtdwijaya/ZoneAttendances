@@ -6,11 +6,15 @@ import java.io.File
 import java.io.FileOutputStream
 import java.util.UUID
 
-object BuktiImageStore {
-    fun copyToInternal(context: Context, source: Uri): String? {
+object AppImageStore {
+    fun copyToInternal(
+        context: Context,
+        source: Uri,
+        folder: String = "images"
+    ): String? {
         return try {
-            val dir = File(context.filesDir, "bukti_izin").apply { mkdirs() }
-            val target = File(dir, "bukti_${UUID.randomUUID()}.jpg")
+            val dir = File(context.filesDir, folder).apply { mkdirs() }
+            val target = File(dir, "img_${UUID.randomUUID()}.jpg")
             context.contentResolver.openInputStream(source)?.use { input ->
                 FileOutputStream(target).use { output -> input.copyTo(output) }
             } ?: return null

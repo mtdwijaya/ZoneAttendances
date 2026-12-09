@@ -54,8 +54,12 @@ class AbsenViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         viewModelScope.launch {
+            preferences.ensureKelasSynced()
             preferences.profile.collect { profile ->
                 val mahasiswa = MahasiswaCatalog.findByNim(profile.nim)
+                    ?: MahasiswaCatalog.mahasiswa.firstOrNull {
+                        it.nama.equals(profile.nama, ignoreCase = true)
+                    }
                 val krs = mahasiswa?.krs.orEmpty()
                 _uiState.update { state ->
                     val selected = state.selectedMataKuliah?.takeIf { it in krs }

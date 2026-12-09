@@ -14,6 +14,12 @@
     <string name="login_gagal">Login gagal. Periksa nama, NIM, dan password.</string>
 
     <string name="kelas_value">Kelas %1$s</string>
+    <string name="kelas_belum_tersedia">Kelas belum tersedia — logout lalu login ulang</string>
+    <string name="mk_kosong">MK KRS belum tersedia</string>
+    <string name="tanggal_hanya_ke_depan">Tanggal hanya boleh hari ini atau ke depan.</string>
+    <string name="tanggal_tidak_boleh_mundur">Tanggal tidak boleh sebelum hari ini.</string>
+    <string name="foto_profil">Foto profil</string>
+    <string name="ubah_foto_profil">Ubah foto profil</string>
 
     <string name="check_in">Check-In</string>
     <string name="check_out">Check-Out</string>

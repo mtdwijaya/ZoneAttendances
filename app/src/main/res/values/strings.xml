@@ -6,7 +6,7 @@
 
     <string name="login_title">Masuk</string>
     <string name="login_subtitle">Absensi lokasi kampus yang aman</string>
-    <string name="login_demo_hint">Demo password: 123456 — contoh: Muhammad Tias… / 09031382429165 (SIBIL 5A)</string>
+    <string name="login_demo_hint">Demo password: 123456 — contoh: Muhammad Tias Djahfran Wijaya / 09031382429165 (SIBIL 5A)</string>
     <string name="password">Password</string>
     <string name="masuk">Masuk</string>
     <string name="logout">Keluar</string>

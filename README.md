@@ -31,9 +31,9 @@ Login memakai katalog di `MahasiswaCatalog` (password semua: `123456`):
 | Nama | NIM | Kelas | KRS |
 |------|-----|-------|-----|
 | Muhammad Tias Djahfran Wijaya | 09031382429165 | SIBIL 5A | Pemrograman Bergerak, Basis Data, Jaringan Komputer |
-| Aidil Ramadhan | 09031382429166 | SIBIL 5B | Basis Data, RPL, Kecerdasan Buatan |
-| Dina Zalfa | 09031382429167 | SIBIL 5A | Pemrograman Bergerak, RPL, Kecerdasan Buatan |
-| RA Nabila | 09031382429168 | SIBIL 5B | Pemrograman Bergerak, Basis Data, Kecerdasan Buatan |
+| Muhammad Aidil Ramadhan | 09031382429157 | SIBIL 5B | Basis Data, Rekayasa Perangkat Lunak, Kecerdasan Buatan |
+| Dina Zalfa Khairunnisa | 09031282429036 | SIBIL 5A | Pemrograman Bergerak, Rekayasa Perangkat Lunak, Kecerdasan Buatan |
+| R. A. Nabila Mardhiyyah Putri | 09031282429114 | SIBIL 5B | Pemrograman Bergerak, Basis Data, Kecerdasan Buatan |
 
 MK di tab Absen mengikuti KRS mahasiswa yang login.
 

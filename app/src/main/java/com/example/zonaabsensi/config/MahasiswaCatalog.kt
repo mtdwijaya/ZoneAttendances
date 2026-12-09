@@ -26,8 +26,8 @@ object MahasiswaCatalog {
             )
         ),
         MahasiswaDemo(
-            nama = "Aidil Ramadhan",
-            nim = "09031382429166",
+            nama = "Muhammad Aidil Ramadhan",
+            nim = "09031382429157",
             password = "123456",
             kelas = "SIBIL 5B",
             krs = listOf(
@@ -37,8 +37,8 @@ object MahasiswaCatalog {
             )
         ),
         MahasiswaDemo(
-            nama = "Dina Zalfa",
-            nim = "09031382429167",
+            nama = "Dina Zalfa Khairunnisa",
+            nim = "09031282429036",
             password = "123456",
             kelas = "SIBIL 5A",
             krs = listOf(
@@ -48,8 +48,8 @@ object MahasiswaCatalog {
             )
         ),
         MahasiswaDemo(
-            nama = "RA Nabila",
-            nim = "09031382429168",
+            nama = "R. A. Nabila Mardhiyyah Putri",
+            nim = "09031282429114",
             password = "123456",
             kelas = "SIBIL 5B",
             krs = listOf(
